@@ -1,6 +1,6 @@
 ---
 name: wiki-handoff
-description: Use when the user says "handoff", "wrap up", "capture this for next session", "write this to the wiki", or at the end of a substantive working session in a project that has a wiki/ directory. Digests the session's decisions, learnings, deferred work, and gotchas into wiki pages following the project's wiki/CLAUDE.md schema, then commits and pushes.
+description: Use when the user says "handoff", "wrap up", "capture this for next session", "write this to the wiki", or at the end of a substantive working session. Digests the session's decisions, learnings, deferred work, and gotchas into wiki pages following the project's wiki/CLAUDE.md schema, then commits and pushes. If the project has no wiki/ directory or no wiki/CLAUDE.md yet, initializes one from the llm-wiki seed gist before proceeding.
 ---
 
 # Wiki Handoff
@@ -26,9 +26,34 @@ conventions before writing.
 
 **Don't use when:**
 - Trivial sessions (one-line bugfix, formatting). The git log is enough.
-- Project has no `wiki/` directory.
 - Information is already obvious from `git log` / `git blame` / the
   code itself. The wiki is for *non-derivable* knowledge.
+
+If the project has no `wiki/` directory, or `wiki/` exists but has no
+`CLAUDE.md` schema yet, run the **Initialize Wiki** step below before
+proceeding with the handoff workflow.
+
+## Initialize Wiki (first-time setup)
+
+Trigger: no `wiki/` directory, OR `wiki/` exists but has no
+`wiki/CLAUDE.md` (no schema yet).
+
+1. `mkdir -p wiki/entities wiki/concepts wiki/sources wiki/comparisons wiki/raw`
+2. Fetch the seed schema from
+   `https://gist.githubusercontent.com/karpathy/442a6bf555914893e9891c11519de94f/raw/ac46de1ad27f92b28ac95459c782c07f6b8c964a/llm-wiki.md`
+   and write it to `wiki/CLAUDE.md`. This document defines the
+   three-layer architecture (raw / wiki / schema), the ingest/query/lint
+   operations, and the index/log conventions this skill assumes.
+3. Create empty `wiki/index.md` with a top-level `# Index` heading and
+   one section per category (Entities, Concepts, Sources, Comparisons).
+4. Create empty `wiki/log.md` with a top-level `# Log` heading.
+5. Commit as a separate scope: `wiki: initialize from llm-wiki seed`.
+6. Then proceed with the normal handoff workflow below — the freshly
+   written `wiki/CLAUDE.md` is now the schema to follow.
+
+Tell the user the wiki was initialized from the seed and point them at
+`wiki/CLAUDE.md` so they can adjust the schema to fit the project before
+the next handoff.
 
 ## What to Capture vs Skip
 
@@ -47,7 +72,8 @@ The wiki is for things you can't recover by reading the code.
 
 1. **Read the schema.** Open `wiki/CLAUDE.md` (or equivalent). Note page
    categories, frontmatter shape, the index/log formats, and any
-   project-specific topic scope.
+   project-specific topic scope. If the file is missing, run
+   **Initialize Wiki** above first.
 2. **Inventory the session.** From the conversation, list:
    - New things introduced → entity pages
    - Concepts/techniques that recur → concept pages (only if non-trivial)
